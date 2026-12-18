@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kantin Naura's Kitchen – Saldo Deposit &amp; Transaksi Makanan</title>
+  <meta name="description" content="Sistem informasi pengelolaan saldo deposit dan transaksi makanan Kantin Naura's Kitchen.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+  <main id="login-section" class="login-section">
+    <div class="login-card">
+      <header class="login-header">
+        <h1 class="login-title">Kantin Naura's Kitchen</h1>
+        <p class="login-subtitle">Masuk untuk mengelola saldo deposit dan transaksi makanan.</p>
+      </header>
+
+      <form id="login-form" class="form" novalidate>
+        <div class="form-group">
+          <label for="login-username">Nama pengguna</label>
+          <input type="text" id="login-username" name="username" placeholder="Masukkan nama pengguna" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Kata sandi</label>
+          <input type="password" id="login-password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+        </div>
+        <p id="login-error" class="form-message form-message-error" role="alert" aria-live="assertive" hidden></p>
+        <button type="submit" id="btn-login" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+
+      <aside id="demo-account-info" class="demo-info" aria-label="Akun demo">
+        <h2 class="demo-title">Akun demo</h2>
+        <ul class="demo-list">
+          <li><strong>Pengelola (Admin):</strong> nama pengguna <code>admin</code>, kata sandi <code>admin123</code></li>
+          <li><strong>Penghuni:</strong> nama pengguna <code>penghuni</code>, kata sandi <code>penghuni123</code></li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+
+  <div id="admin-dashboard" class="dashboard dashboard-admin" hidden>
+
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-brand">
+        <h2 class="brand-name">Kantin Naura's Kitchen</h2>
+        <p class="brand-role">Panel Pengelola</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu utama pengelola">
+        <ul class="nav-list">
+          <li><button type="button" class="nav-link is-active" data-tab="ringkasan" aria-controls="tab-ringkasan">Ringkasan</button></li>
+          <li><button type="button" class="nav-link" data-tab="penghuni" aria-controls="tab-penghuni">Data Penghuni</button></li>
+          <li><button type="button" class="nav-link" data-tab="deposit" aria-controls="tab-deposit">Tambah Saldo / Deposit</button></li>
+          <li><button type="button" class="nav-link" data-tab="menu" aria-controls="tab-menu">Daftar Menu</button></li>
+          <li><button type="button" class="nav-link" data-tab="transaksi" aria-controls="tab-transaksi">Transaksi Makanan</button></li>
+          <li><button type="button" class="nav-link" data-tab="laporan" aria-controls="tab-laporan">Laporan &amp; Rekapitulasi</button></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="user-label">Masuk sebagai</p>
+        <p id="admin-name" class="user-name">Pengelola</p>
+        <button type="button" id="btn-logout-admin" class="btn btn-outline btn-block" data-action="logout">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="content" id="admin-content">
+
+
+      <section id="tab-ringkasan" class="tab-panel is-active" data-tab-panel="ringkasan">
+        <header class="panel-header">
+          <h1 class="panel-title">Ringkasan</h1>
+          <p class="panel-desc">Gambaran singkat kondisi kantin hari ini.</p>
+        </header>
+
+        <div class="stat-grid">
+          <article class="stat-card" id="stat-penghuni-aktif">
+            <h3 class="stat-label">Total Penghuni Aktif</h3>
+            <p class="stat-value" id="stat-value-penghuni-aktif">0</p>
+          </article>
+          <article class="stat-card" id="stat-total-deposit">
+            <h3 class="stat-label">Total Deposit Masuk</h3>
+            <p class="stat-value" id="stat-value-total-deposit">Rp 0</p>
+          </article>
+          <article class="stat-card" id="stat-transaksi-hari-ini">
+            <h3 class="stat-label">Total Transaksi Hari Ini</h3>
+            <p class="stat-value" id="stat-value-transaksi-hari-ini">Rp 0</p>
+          </article>
+          <article class="stat-card stat-card-warning" id="stat-kasbon">
+            <h3 class="stat-label">Penghuni Kasbon / Saldo Minus</h3>
+            <p class="stat-value" id="stat-value-kasbon">0</p>
+          </article>
+        </div>
+
+        <section class="card">
+          <h2 class="card-title">Aktivitas transaksi terbaru</h2>
+          <div class="table-wrapper">
+            <table class="table" id="table-aktivitas-terbaru">
+              <thead>
+                <tr>
+                  <th>Tanggal &amp; Jam</th>
+                  <th>Penghuni</th>
+                  <th>Jenis</th>
+                  <th>Keterangan</th>
+                  <th class="text-right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-aktivitas-terbaru"></tbody>
+            </table>
+          </div>
+          <p id="empty-aktivitas-terbaru" class="empty-state" hidden>Belum ada aktivitas transaksi.</p>
+        </section>
+      </section>
+
+
+      <section id="tab-penghuni" class="tab-panel" data-tab-panel="penghuni" hidden>
+        <header class="panel-header">
+          <h1 class="panel-title">Data Penghuni</h1>
+          <p class="panel-desc">Tambah, ubah, atau hapus data penghuni kos.</p>
+        </header>
+
+        <section class="card">
+          <h2 class="card-title" id="penghuni-form-title">Tambah penghuni</h2>
+          <form id="form-penghuni" class="form form-grid" novalidate>
+            <input type="hidden" id="penghuni-id" name="id">
+
+            <div class="form-group">
+              <label for="penghuni-nama">Nama lengkap</label>
+              <input type="text" id="penghuni-nama" name="nama" placeholder="Contoh: Siti Aminah" required>
+            </div>
+            <div class="form-group">
+              <label for="penghuni-kamar">Nomor kamar</label>
+              <input type="text" id="penghuni-kamar" name="kamar" placeholder="Contoh: A-05" required>
+            </div>
+            <div class="form-group">
+              <label for="penghuni-kontak">Kontak (No. HP)</label>
+              <input type="tel" id="penghuni-kontak" name="kontak" placeholder="Contoh: 081234567890">
+            </div>
+            <div class="form-group">
+              <label for="penghuni-username">Nama pengguna</label>
+              <input type="text" id="penghuni-username" name="username" placeholder="Nama pengguna untuk masuk" autocomplete="off" required>
+            </div>
+            <div class="form-group">
+              <label for="penghuni-password">Kata sandi</label>
+              <input type="password" id="penghuni-password" name="password" placeholder="Kata sandi untuk masuk" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+              <label for="penghuni-saldo-awal">Saldo awal (Rp)</label>
+              <input type="number" id="penghuni-saldo-awal" name="saldoAwal" placeholder="0" min="0" step="1000" value="0">
+            </div>
+            <div class="form-group form-group-check">
+              <label class="check-label" for="penghuni-aktif">
+                <input type="checkbox" id="penghuni-aktif" name="aktif" checked>
+                <span>Penghuni aktif</span>
+              </label>
+            </div>
+
+            <p id="penghuni-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-simpan-penghuni" class="btn btn-primary">Simpan penghuni</button>
+              <button type="button" id="btn-batal-penghuni" class="btn btn-outline">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Daftar penghuni</h2>
+          <div class="table-wrapper">
+            <table class="table" id="table-penghuni">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Kamar</th>
+                  <th>Kontak</th>
+                  <th>Nama pengguna</th>
+                  <th>Status</th>
+                  <th class="text-right">Saldo terkini</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-penghuni"></tbody>
+            </table>
+          </div>
+          <p id="empty-penghuni" class="empty-state" hidden>Belum ada penghuni. Isi formulir di atas untuk menambahkan.</p>
+        </section>
+      </section>
+
+
+      <section id="tab-deposit" class="tab-panel" data-tab-panel="deposit" hidden>
+        <header class="panel-header">
+          <h1 class="panel-title">Tambah Saldo / Deposit</h1>
+          <p class="panel-desc">Catat setoran deposit penghuni. Riwayat ini terpisah dari transaksi makanan.</p>
+        </header>
+
+        <section class="card">
+          <h2 class="card-title">Setor deposit</h2>
+          <form id="form-deposit" class="form form-grid" novalidate>
+            <div class="form-group">
+              <label for="deposit-penghuni">Pilih penghuni</label>
+              <select id="deposit-penghuni" name="penghuniId" required>
+                <option value="">-- Pilih penghuni --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="deposit-nominal">Nominal penambahan (Rp)</label>
+              <input type="number" id="deposit-nominal" name="nominal" placeholder="Contoh: 100000" min="1000" step="1000" required>
+            </div>
+            <div class="form-group form-group-wide">
+              <label for="deposit-catatan">Catatan</label>
+              <textarea id="deposit-catatan" name="catatan" rows="2" placeholder="Contoh: Setoran tunai bulan Desember"></textarea>
+            </div>
+
+            <p id="deposit-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-simpan-deposit" class="btn btn-primary">Tambah saldo</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Riwayat deposit</h2>
+          <div class="table-wrapper">
+            <table class="table" id="table-deposit">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jam</th>
+                  <th>Penghuni</th>
+                  <th class="text-right">Nominal</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-deposit"></tbody>
+            </table>
+          </div>
+          <p id="empty-deposit" class="empty-state" hidden>Belum ada riwayat deposit.</p>
+        </section>
+      </section>
+
+
+      <section id="tab-menu" class="tab-panel" data-tab-panel="menu" hidden>
+        <header class="panel-header">
+          <h1 class="panel-title">Daftar Menu</h1>
+          <p class="panel-desc">Kelola menu makanan dan harganya.</p>
+        </header>
+
+        <section class="card">
+          <h2 class="card-title" id="menu-form-title">Tambah menu</h2>
+          <form id="form-menu" class="form form-grid" novalidate>
+            <input type="hidden" id="menu-id" name="id">
+            <div class="form-group">
+              <label for="menu-nama">Nama menu</label>
+              <input type="text" id="menu-nama" name="nama" placeholder="Contoh: Nasi Ayam Goreng" required>
+            </div>
+            <div class="form-group">
+              <label for="menu-harga">Harga (Rp)</label>
+              <input type="number" id="menu-harga" name="harga" placeholder="Contoh: 15000" min="0" step="500" required>
+            </div>
+
+            <p id="menu-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-simpan-menu" class="btn btn-primary">Simpan menu</button>
+              <button type="button" id="btn-batal-menu" class="btn btn-outline">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Daftar menu makanan</h2>
+          <div class="table-wrapper">
+            <table class="table" id="table-menu">
+              <thead>
+                <tr>
+                  <th>Nama menu</th>
+                  <th class="text-right">Harga</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-menu"></tbody>
+            </table>
+          </div>
+          <p id="empty-menu" class="empty-state" hidden>Belum ada menu. Tambahkan menu pertama Anda.</p>
+        </section>
+      </section>
+
+
+      <section id="tab-transaksi" class="tab-panel" data-tab-panel="transaksi" hidden>
+        <header class="panel-header">
+          <h1 class="panel-title">Transaksi Makanan</h1>
+          <p class="panel-desc">Catat makanan yang dikonsumsi penghuni dan potong saldo otomatis.</p>
+        </header>
+
+        <section class="card">
+          <h2 class="card-title">Catat konsumsi</h2>
+          <form id="form-transaksi" class="form form-grid" novalidate>
+            <div class="form-group">
+              <label for="transaksi-penghuni">Pilih penghuni</label>
+              <select id="transaksi-penghuni" name="penghuniId" required>
+                <option value="">-- Pilih penghuni --</option>
+              </select>
+              <p class="field-hint">Sisa saldo saat ini: <strong id="preview-saldo" class="saldo-preview">Rp 0</strong></p>
+            </div>
+            <div class="form-group">
+              <label for="transaksi-menu">Pilih menu makanan</label>
+              <select id="transaksi-menu" name="menuId" required>
+                <option value="">-- Pilih menu --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="transaksi-porsi">Jumlah porsi</label>
+              <input type="number" id="transaksi-porsi" name="porsi" min="1" step="1" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="transaksi-total">Total harga</label>
+              <output id="transaksi-total" class="total-output" for="transaksi-menu transaksi-porsi">Rp 0</output>
+            </div>
+            <div class="form-group form-group-check form-group-wide">
+              <label class="check-label" for="transaksi-kasbon">
+                <input type="checkbox" id="transaksi-kasbon" name="izinkanKasbon">
+                <span>Izinkan kasbon jika saldo kurang</span>
+              </label>
+            </div>
+
+            <div id="transaksi-alert" class="alert alert-warning" role="alert" aria-live="assertive" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-simpan-transaksi" class="btn btn-primary">Catat transaksi</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Transaksi hari ini</h2>
+          <div class="table-wrapper">
+            <table class="table" id="table-transaksi">
+              <thead>
+                <tr>
+                  <th>Jam</th>
+                  <th>Penghuni</th>
+                  <th>Menu</th>
+                  <th class="text-right">Porsi</th>
+                  <th class="text-right">Total</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-transaksi"></tbody>
+            </table>
+          </div>
+          <p id="empty-transaksi" class="empty-state" hidden>Belum ada transaksi hari ini.</p>
+        </section>
+      </section>
+
+
+      <section id="tab-laporan" class="tab-panel" data-tab-panel="laporan" hidden>
+        <header class="panel-header">
+          <h1 class="panel-title">Laporan &amp; Rekapitulasi</h1>
+          <p class="panel-desc">Lihat rekap saldo dan riwayat transaksi berdasarkan tanggal dan penghuni.</p>
+        </header>
+
+        <section class="card no-print">
+          <h2 class="card-title">Filter laporan</h2>
+          <form id="form-filter-laporan" class="form form-grid" novalidate>
+            <div class="form-group">
+              <label for="laporan-dari">Dari tanggal</label>
+              <input type="date" id="laporan-dari" name="dari">
+            </div>
+            <div class="form-group">
+              <label for="laporan-sampai">Sampai tanggal</label>
+              <input type="date" id="laporan-sampai" name="sampai">
+            </div>
+            <div class="form-group">
+              <label for="laporan-penghuni">Penghuni</label>
+              <select id="laporan-penghuni" name="penghuniId">
+                <option value="">Semua penghuni</option>
+              </select>
+            </div>
+
+            <p id="laporan-message" class="form-message form-message-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-tampilkan-rekap" class="btn btn-primary">Tampilkan Rekap</button>
+              <button type="button" id="btn-cetak-laporan" class="btn btn-outline">Cetak Laporan</button>
+            </div>
+          </form>
+        </section>
+
+        <div id="area-laporan" class="print-area">
+          <header class="print-header">
+            <h2 class="print-title">Laporan Kantin Naura's Kitchen</h2>
+            <p id="laporan-periode" class="print-periode"></p>
+          </header>
+
+          <section class="card">
+            <h2 class="card-title">1. Rekapitulasi saldo akhir penghuni</h2>
+            <div class="table-wrapper">
+              <table class="table" id="table-rekap-saldo">
+                <thead>
+                  <tr>
+                    <th>Penghuni</th>
+                    <th>Kamar</th>
+                    <th class="text-right">Total deposit</th>
+                    <th class="text-right">Total konsumsi</th>
+                    <th class="text-right">Saldo akhir</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-rekap-saldo"></tbody>
+              </table>
+            </div>
+            <p id="empty-rekap-saldo" class="empty-state" hidden>Tidak ada data rekap untuk filter ini.</p>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">2. Riwayat transaksi terfilter</h2>
+            <div class="table-wrapper">
+              <table class="table" id="table-riwayat-terfilter">
+                <thead>
+                  <tr>
+                    <th>Tanggal &amp; Jam</th>
+                    <th>Penghuni</th>
+                    <th>Jenis</th>
+                    <th>Keterangan</th>
+                    <th class="text-right">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-riwayat-terfilter"></tbody>
+              </table>
+            </div>
+            <p id="empty-riwayat-terfilter" class="empty-state" hidden>Tidak ada transaksi untuk filter ini.</p>
+          </section>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+  <div id="resident-dashboard" class="dashboard dashboard-resident" hidden>
+    <header class="resident-header">
+      <div class="resident-profile">
+        <h1 id="resident-name" class="resident-name">Nama Penghuni</h1>
+        <p class="resident-room">Kamar <span id="resident-room">-</span></p>
+      </div>
+      <button type="button" id="btn-logout-resident" class="btn btn-outline" data-action="logout">Keluar</button>
+    </header>
+
+    <main class="resident-content">
+      <section id="resident-balance-card" class="balance-card" aria-labelledby="balance-title">
+        <h2 id="balance-title" class="balance-label">Saldo terkini</h2>
+        <p id="resident-balance" class="balance-value">Rp 0</p>
+        <p id="resident-status" class="status-badge" data-status="aman">Aman</p>
+        <p id="resident-status-note" class="balance-note"></p>
+      </section>
+
+      <section class="card no-print">
+        <h2 class="card-title">Filter riwayat</h2>
+        <form id="form-filter-resident" class="form form-grid" novalidate>
+          <div class="form-group">
+            <label for="resident-dari">Dari tanggal</label>
+            <input type="date" id="resident-dari" name="dari">
+          </div>
+          <div class="form-group">
+            <label for="resident-sampai">Sampai tanggal</label>
+            <input type="date" id="resident-sampai" name="sampai">
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btn-filter-resident" class="btn btn-primary">Tampilkan</button>
+            <button type="button" id="btn-reset-filter-resident" class="btn btn-outline">Atur ulang</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Riwayat deposit saya</h2>
+        <div class="table-wrapper">
+          <table class="table" id="table-resident-deposit">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th class="text-right">Nominal</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-resident-deposit"></tbody>
+          </table>
+        </div>
+        <p id="empty-resident-deposit" class="empty-state" hidden>Belum ada riwayat deposit.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Riwayat transaksi makanan saya</h2>
+        <div class="table-wrapper">
+          <table class="table" id="table-resident-transaksi">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Menu</th>
+                <th class="text-right">Porsi</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-resident-transaksi"></tbody>
+          </table>
+        </div>
+        <p id="empty-resident-transaksi" class="empty-state" hidden>Belum ada transaksi makanan.</p>
+      </section>
+    </main>
+  </div>
+
+
+  <div id="modal-riwayat" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-riwayat-title" hidden>
+    <div class="modal-backdrop" data-action="tutup-modal"></div>
+    <div class="modal-dialog">
+      <header class="modal-header">
+        <h2 id="modal-riwayat-title" class="modal-title">Riwayat penghuni</h2>
+        <button type="button" id="btn-tutup-modal" class="btn btn-icon" data-action="tutup-modal" aria-label="Tutup jendela">&times;</button>
+      </header>
+      <div class="modal-body" id="modal-riwayat-body">
+        <p class="modal-summary">
+          <span id="modal-riwayat-nama">-</span> &middot; Kamar <span id="modal-riwayat-kamar">-</span> &middot;
+          Saldo terkini: <strong id="modal-riwayat-saldo">Rp 0</strong>
+        </p>
+        <div class="table-wrapper">
+          <table class="table" id="table-modal-riwayat">
+            <thead>
+              <tr>
+                <th>Tanggal &amp; Jam</th>
+                <th>Jenis</th>
+                <th>Keterangan</th>
+                <th class="text-right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-modal-riwayat"></tbody>
+          </table>
+        </div>
+        <p id="empty-modal-riwayat" class="empty-state" hidden>Belum ada riwayat untuk penghuni ini.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" id="btn-tutup-modal-footer" class="btn btn-outline" data-action="tutup-modal">Tutup</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
